@@ -2,13 +2,16 @@
 
 Onboard **your** project to [Robin-Cloud](https://robin-cloud.com) end-to-end with
 an AI agent — no cluster access required. The agent analyzes your repo, generates
-the Dockerfiles + a **keyless CI workflow** (zero repo secrets) + nginx, then walks
-you through the console setup (project, GitHub App, ECR, deploy-config, DB, custom
-domain + TLS), verifying each step with tools you already have (`gh`, `curl`, `dig`).
+the Dockerfiles + nginx + a `robin-deploy.yaml` and a **keyless CI workflow** (zero
+repo secrets) that calls the shared `robin-cloud-deploy@v1` workflow, then walks you
+through the console setup (project, GitHub App, ECR + building repo, deploy-config,
+DB, env/secrets, custom domain + TLS), verifying each step with tools you already
+have (`gh`, `curl`, `dig`, the log API).
 
-Distilled from real onboardings — every landmine that bit us (vend-response
-envelope, port 8080, `postgresql+asyncpg://`, subpath SPAs, custom-domain TLS,
-ArgoCD apply lag) is encoded so your run avoids them.
+Distilled from real onboardings and kept in step with the current console — every
+landmine (retired console host, unassigned building repo, port 8080, the injected
+`postgresql://` URL for async drivers, subpath SPAs, custom-domain TLS, ArgoCD apply
+lag) is encoded so your run avoids them.
 
 ## Install
 
@@ -31,10 +34,13 @@ writes the repo files and confirms the effect after each step.
 ## What it produces in your repo
 
 - `<component>/Dockerfile` — one per image (SPA → nginx:8080, Python → uvicorn:8080),
-  built for `linux/amd64`, monorepo-aware (repo-root context).
+  monorepo-aware (repo-root context).
 - `<component>/nginx.conf` — SPA serving (root or subpath).
-- `.github/workflows/deploy-robin-cloud.yml` — keyless deploy: GitHub OIDC → vend
-  short-lived project-scoped ECR creds → build/push → request deploy. **No secrets.**
+- `robin-deploy.yaml` — the component list (module, build context, Dockerfile, watch
+  globs) that the shared deploy workflow reads at CI time.
+- `.github/workflows/deploy-robin-cloud.yml` — a few lines calling
+  `robintech-seoul/robin-cloud-deploy@v1`: GitHub OIDC → short-lived project-scoped
+  ECR creds → build/push changed components → request deploy. **No secrets.**
 - `.dockerignore`.
 
 Templates live in [`templates/`](./templates); the runbook is
@@ -42,6 +48,8 @@ Templates live in [`templates/`](./templates); the runbook is
 
 ## Requirements
 
-- A Robin-Cloud console account with a project (https://robin-cloud.com).
+- An approved Robin-Cloud console account (https://robin-cloud.com — sign in with
+  Google; a first sign-in files a signup request that an admin approves).
 - `gh` authenticated + admin on the GitHub repo.
-- The gateway/ingress IP for custom-domain A records is `3.35.86.196`.
+- Default host is `<project>.robin-cloud.com`; custom-domain A records point to
+  `3.35.86.196`.

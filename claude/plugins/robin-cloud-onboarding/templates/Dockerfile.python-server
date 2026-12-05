@@ -1,9 +1,12 @@
 # TEMPLATE — Python web server (FastAPI/uvicorn, Flask/gunicorn, Django, …) on Robin-Cloud.
 # The agent adapts <PLACEHOLDERS> to the repo. Key Robin-Cloud rules:
 #   • Listen on 8080 (Robin-Cloud default containerPort).
-#   • Expose a health path the readiness probe can hit (default the app's /health).
-#   • DB migrations run as a SEPARATE deploy step, not in the image start command
-#     (a multi-replica rollout must not race the schema).
+#   • Readiness is a plain TCP check on 8080 (no HTTP health path, no liveness probe):
+#     the pod is Ready as soon as the port accepts connections.
+#   • The platform has no init containers / jobs for you. Run migrations in the start
+#     command before the server (default replicas = 1, so there is no race).
+#   • Served behind the ingress WITHOUT a path rewrite: if the component is exposed at
+#     /api, the app must handle /api/... itself.
 #
 # Dependency manager: pick the block matching the repo (uv.lock → uv,
 # poetry.lock → poetry, requirements.txt → pip). uv shown; swap if needed.
@@ -37,9 +40,11 @@ USER app
 
 EXPOSE 8080
 
-# ⚠️ DATABASE_URL / SECRET_KEY / provider keys come from the Robin-Cloud env+secret
-# cards at runtime — NOT baked here. For async SQLAlchemy/SQLModel the URL MUST be an
-# ASYNC driver:  postgresql+asyncpg://…  (plain postgresql:// pulls psycopg2 → crash).
+# ⚠️ DATABASE_URL / SECRET_KEY / provider keys come from the console's
+# 「환경 변수·시크릿」 section at runtime — NOT baked here. The DB card injects
+# DATABASE_URL automatically as postgresql://… (sync scheme). An async SQLAlchemy/
+# SQLModel app must rewrite the scheme in code (postgresql:// → postgresql+asyncpg://),
+# otherwise it imports psycopg2 and crashloops.
 #
-# Migrations: run as an init container / job, e.g. `alembic upgrade head`, before this.
-CMD ["<START_COMMAND: e.g. uvicorn main:app --host 0.0.0.0 --port 8080>"]
+# Migrations first, then the server (shell form so && works):
+CMD ["sh", "-c", "<MIGRATE: e.g. alembic upgrade head> && exec <START: e.g. uvicorn main:app --host 0.0.0.0 --port 8080>"]
