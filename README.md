@@ -10,7 +10,7 @@ from this one repository through the **`robintech`** marketplace.
 | [`arch-explorer`](./claude/skills/arch-explorer) | Map a codebase into one self-contained HTML file you drill through: boxes are modules, labeled arrows are the interfaces between them, each expanding to signatures and `file:line`. Maps what a branch changed; opens either map with a chat panel that answers from the code-wiki — and, for a branch, from the session that mapped its changes. | `build` `diff` `open` |
 | [`code-wiki`](./claude/skills/code-wiki) | Build and maintain a hierarchical, LLM-generated wiki over a codebase. Leaf folders summarize their files, parents synthesize their children, topic pages capture cross-cutting concerns, and `sync` follows the source. Committed, so a team pays for it once. | `init` `build` `sync` `query` `topic` `lint` `rebuild` |
 | [`grounded`](./claude/skills/grounded) | Get a deep opinion on a hard question from the strongest model, written as a document, then fact-check it with a cheaper model in a separate context: the verifier extracts the facts the opinion rests on and confirms, refutes or flags each with cited evidence; Fable re-judges every refutation, revises, and a fresh verifier re-checks — up to three rounds. | `ask` `verify` |
-| [`robin-cloud-onboarding`](./claude/plugins/robin-cloud-onboarding) | Onboard a repo to [Robin-Cloud](https://robin-cloud.com) end to end: Dockerfiles, a keyless CI workflow and nginx, then the console setup (GitHub App, ECR, deploy config, DB, custom domain + TLS) with a verified checkpoint after each step. | `onboard` |
+| [`robin-cloud-onboarding`](./claude/plugins/robin-cloud-onboarding) | Onboard a repo to [Robin-Cloud](https://robin-cloud.com) end to end: Dockerfiles, nginx, `robin-deploy.yaml` and a keyless CI workflow on the shared `robin-cloud-deploy@v1`, then the console setup (GitHub App, ECR + building repo, deploy config, DB, env/secrets, custom domain + TLS) with a verified checkpoint after each step. | `onboard` |
 
 In Claude Code a command runs as `/<tool>:<command>`, e.g. `/arch-explorer:build`.
 Each tool's README has the full usage.
@@ -49,7 +49,7 @@ If a new command does not show up, start a new session.
 | arch-explorer | `python3` and `git`. `open`'s chat panel also needs the `code-wiki` plugin and the `claude` or `codex` CLI; without them the map opens without the chat. `diff --open` needs the `claude` CLI. |
 | code-wiki | `python3` and its Python packages: `pip install mistune pyyaml` (see [its README](./claude/skills/code-wiki/README.md#install)). A git repository for `sync`. |
 | grounded | Access to Fable (for `ask` and `verify`) and Sonnet (the verifier). |
-| robin-cloud-onboarding | A Robin-Cloud console account and project; `gh` signed in with admin on the repo. |
+| robin-cloud-onboarding | An approved Robin-Cloud console account; `gh` signed in with admin on the repo. |
 
 ### Try without installing
 

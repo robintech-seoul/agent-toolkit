@@ -5,7 +5,7 @@ Product tooling for Claude Code — anything tied to a specific RobinTech produc
 
 | Plugin | Invoked as | What it does |
 |---|---|---|
-| [`robin-cloud-onboarding`](./robin-cloud-onboarding) | `/robin-cloud-onboarding:onboard` | Onboard a repo to Robin-Cloud end-to-end — generate Dockerfiles + a keyless CI workflow + nginx, then drive the console setup (GitHub App, ECR, deploy config, DB, custom domain + TLS) with verified checkpoints. No cluster access needed. |
+| [`robin-cloud-onboarding`](./robin-cloud-onboarding) | `/robin-cloud-onboarding:onboard` | Onboard a repo to Robin-Cloud end-to-end — generate Dockerfiles + nginx + `robin-deploy.yaml` and a keyless CI workflow on the shared `robin-cloud-deploy@v1`, then drive the console setup (GitHub App, ECR + building repo, deploy config, DB, env/secrets, custom domain + TLS) with verified checkpoints. No cluster access needed. |
 
 `robin-logs` still lives in
 [`robintech-seoul/claude-plugins`](https://github.com/robintech-seoul/claude-plugins)

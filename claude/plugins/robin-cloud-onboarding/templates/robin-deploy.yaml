@@ -1,0 +1,32 @@
+# TEMPLATE → robin-deploy.yaml (repo root)
+# Read at CI runtime by robintech-seoul/robin-cloud-deploy. One entry per image.
+#   module      → ECR repo <project>-<module>, and the component name in the console
+#                 deploy-config (they MUST match, or the deploy request returns 422
+#                 unknown_component).
+#   context     → docker build context. Default ".". Use the repo root when the
+#                 component COPYs shared siblings (monorepo / workspace packages).
+#   dockerfile  → default <context>/Dockerfile. If that file does not exist the
+#                 component is built with Cloud Native Buildpacks instead.
+#   watch       → globs whose changes rebuild this component on push.
+#                 Default <context>/** (with context "." that means EVERY change —
+#                 set watch explicitly for root-context components).
+# Images are tagged :<git sha> and :latest.
+project: <PROJECT_NAME>
+components:
+  # The plugin's Dockerfile templates COPY <MODULE>/... paths, i.e. they expect
+  # the REPO ROOT as context (and the root .dockerignore applies).
+  - module: <MODULE>                 # e.g. web
+    context: .
+    dockerfile: <MODULE>/Dockerfile
+    watch:
+      - '<MODULE>/**'
+      # monorepo frontends also depend on shared pkgs + the lockfile:
+      # - '<shared-pkg>/**'
+      # - 'package.json'
+      # - 'pnpm-lock.yaml'
+      # - 'pnpm-workspace.yaml'
+
+  # Self-contained component built from its own directory (its Dockerfile's COPY
+  # paths must then drop the <MODULE>/ prefix; watch defaults to <MODULE>/**):
+  # - module: <OTHER_MODULE>
+  #   context: ./<OTHER_MODULE>

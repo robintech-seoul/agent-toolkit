@@ -9,7 +9,7 @@
     {
       "name": "robin-cloud-onboarding",
       "source": "./claude/plugins/robin-cloud-onboarding",
-      "description": "Onboard your project to Robin-Cloud end-to-end with an AI agent — analyze the repo, generate Dockerfiles + a keyless CI workflow + nginx, then drive the console setup (GitHub App, ECR, deploy config, DB, custom domain + TLS) with verified checkpoints. No cluster access needed."
+      "description": "Onboard your project to Robin-Cloud end-to-end with an AI agent — analyze the repo, generate Dockerfiles + nginx + robin-deploy.yaml and a keyless CI workflow that calls the shared robin-cloud-deploy@v1, and drive the console setup (GitHub App, ECR + building repo, deploy config, DB, env/secrets, custom domain + TLS) with verified checkpoints. No cluster access needed."
     },
     {
       "name": "arch-explorer",
